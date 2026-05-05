@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TipSee Music, Investor Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0a1628;
+    --navy2:   #0f1f35;
+    --navy3:   #132540;
+    --card:    #0d1e30;
+    --green:   #8dc63f;
+    --green2:  #a3d654;
+    --cyan:    #1dd8dd;
+    --cyan2:   #00b8be;
+    --white:   #f0f4f8;
+    --muted:   #7a9bb5;
+    --border:  rgba(29,216,221,0.18);
+    --border2: rgba(141,198,63,0.25);
+  }
+
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--navy); }
+
+  /* ── SLIDE ENGINE ── */
+  .deck { width: 100vw; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    padding: 56px 72px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateY(24px);
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1; pointer-events: all;
+    transform: translateY(0);
+  }
+  .slide.exit {
+    opacity: 0; pointer-events: none;
+    transform: translateY(-24px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  .slide::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(29,216,221,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(29,216,221,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .slide::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 80% 50%, rgba(141,198,63,0.05) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 80% at 10% 90%, rgba(29,216,221,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ── LEFT ACCENT BAR ── */
+  .accent-bar {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--green) 0%, var(--cyan) 100%);
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .slide-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 5.5vw, 72px);
+    letter-spacing: 0.04em;
+    color: var(--white);
+    line-height: 1;
+    position: relative; z-index: 1;
+  }
+  .slide-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(13px, 1.4vw, 17px);
+    font-weight: 500;
+    color: var(--green);
+    margin-top: 10px;
+    letter-spacing: 0.02em;
+    position: relative; z-index: 1;
+  }
+  .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .body-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(12px, 1.25vw, 15px);
+    line-height: 1.65;
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .strong { color: var(--white); font-weight: 500; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+  .card.green-top::before {
+    background: linear-gradient(90deg, var(--green), transparent);
+  }
+
+  /* ── TAG BADGES ── */
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 10px; border-radius: 3px;
+    margin-bottom: 10px;
+  }
+  .tag-cyan { background: rgba(29,216,221,0.15); color: var(--cyan); border: 1px solid var(--cyan2); }
+  .tag-green { background: rgba(141,198,63,0.15); color: var(--green); border: 1px solid var(--green); }
+  .tag-live { background: var(--green); color: var(--navy); font-weight: 700; }
+  .tag-p2 { background: var(--cyan2); color: var(--navy); font-weight: 700; }
+  .tag-p3 { background: #2a3f55; color: var(--muted); }
+
+  /* ── STAT BLOCKS ── */
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 3.8vw, 52px);
+    letter-spacing: 0.03em;
+    color: var(--green);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 400;
+    color: var(--muted); margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  /* ── NAV ── */
+  #nav {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(10,22,40,0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 10px 20px;
+    z-index: 9999;
+  }
+  #nav button {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 16px; padding: 4px 8px;
+    border-radius: 6px; transition: color 0.2s, background 0.2s;
+    font-family: 'Space Mono', monospace;
+  }
+  #nav button:hover { color: var(--white); background: rgba(255,255,255,0.06); }
+  #slide-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    min-width: 52px; text-align: center;
+  }
+  .dot-row { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .dot.on { background: var(--green); width: 20px; border-radius: 3px; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px; width: 100%;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+    margin: 16px 0;
+    opacity: 0.4;
+  }
+
+  @keyframes livePulse {
+    0%   { box-shadow: 0 0 0 0 rgba(141,198,63,0.7); }
+    70%  { box-shadow: 0 0 0 10px rgba(141,198,63,0); }
+    100% { box-shadow: 0 0 0 0 rgba(141,198,63,0); }
+  }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .grid-2-1 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── STEP BLOCKS ── */
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; color: var(--green); line-height: 1;
+    opacity: 0.8;
+  }
+
+  /* ── CHECKLIST ── */
+  .check-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(12px, 1.2vw, 14px);
+    color: var(--white); font-weight: 400;
+    line-height: 1.4;
+  }
+  .check-item::before {
+    content: '✓'; color: var(--green);
+    font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ── QUOTE ── */
+  .quote-block {
+    border-left: 3px solid var(--green);
+    padding-left: 18px;
+  }
+  .quote-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(12px, 1.2vw, 14px);
+    font-style: italic; color: var(--white);
+    line-height: 1.6; font-weight: 300;
+  }
+  .quote-attr {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; color: var(--green);
+    margin-top: 8px;
+  }
+
+  /* ── BAR CHART ── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 16px; height: 180px; }
+  .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .bar {
+    width: 100%; border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, var(--green2), var(--green));
+    position: relative; transition: height 0.6s cubic-bezier(.4,0,.2,1);
+    min-height: 4px;
+  }
+  .bar.blue { background: linear-gradient(180deg, #4a9fd4, #2d6fa4); }
+  .bar-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px; color: var(--white); text-align: center;
+  }
+  .bar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; color: var(--muted); text-align: center;
+  }
+  .chart-base {
+    width: 100%; height: 1px;
+    background: rgba(255,255,255,0.12); margin-bottom: 0;
+  }
+
+  /* ── PHASE BADGE ROW ── */
+  .phase-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .phase-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: clamp(13px, 1.3vw, 15px);
+    color: var(--white);
+  }
+
+  /* ── ROADMAP ROWS ── */
+  .road-item { display: flex; gap: 16px; align-items: flex-start; }
+  .road-year {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; font-weight: 700;
+    color: var(--navy); background: var(--green);
+    padding: 4px 10px; border-radius: 4px;
+    flex-shrink: 0; margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  /* ── CREDENTIAL BADGES ── */
+  .cred {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; color: var(--muted);
+    text-align: center; background: var(--card);
+  }
+
+  /* ── MILESTONE STEPS ── */
+  .milestone { display: flex; gap: 18px; align-items: flex-start; }
+  .ms-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--green); color: var(--navy);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── COVER SPECIFICS ── */
+  .cover-stats { display: flex; gap: 0; margin-top: 20px; }
+  .cover-stat {
+    flex: 1; padding-right: 24px; margin-right: 24px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .cover-stat:last-child { border-right: none; }
+
+  /* ── CONTACT ── */
+  .contact-line {
+    display: flex; gap: 14px; align-items: center;
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(13px, 1.4vw, 16px);
+    color: var(--white); font-weight: 300;
+  }
+  .contact-line .icon { color: var(--cyan); font-size: 18px; }
+
+  /* ── GLOW CIRCLE ── */
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(80px);
+  }
+
+  /* ── PATENT GRID ── */
+  .claim-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .claim-item {
+    border: 1px solid var(--border2);
+    border-radius: 6px; padding: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11.5px; color: var(--white);
+    text-align: center; background: rgba(141,198,63,0.05);
+    line-height: 1.4;
+  }
+
+  /* feature list */
+  .feature-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin-top: 12px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .slide.active .anim { animation: fadeUp 0.5s ease both; }
+  .slide.active .anim-1 { animation-delay: 0.05s; }
+  .slide.active .anim-2 { animation-delay: 0.12s; }
+  .slide.active .anim-3 { animation-delay: 0.20s; }
+  .slide.active .anim-4 { animation-delay: 0.28s; }
+  .slide.active .anim-5 { animation-delay: 0.36s; }
+  .slide.active .anim-6 { animation-delay: 0.44s; }
+
+  /* scrollable inner content if needed */
+  .scroll-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* ══════════════════════════════════════
+     MOBILE STYLES — phones under 768px
+  ══════════════════════════════════════ */
+  @media (max-width: 768px) {
+
+    /* Slides become full-page scrollable vertically */
+    html, body { overflow: auto; height: auto; }
+
+    .deck { width: 100%; height: auto; position: relative; }
+
+    .slide {
+      position: relative !important;
+      display: none;
+      flex-direction: column;
+      padding: 24px 18px 90px 18px;
+      opacity: 1 !important;
+      transform: none !important;
+      height: auto;
+      min-height: 100vh;
+      overflow: visible;
+    }
+    .slide.active { display: flex; }
+    .slide.exit   { display: none; }
+
+    /* Collapse all grids to single column */
+    .grid-3,
+    .grid-2,
+    .grid-2-1,
+    .grid-4,
+    [style*="grid-template-columns"] {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 12px !important;
+    }
+
+    /* Scale down title */
+    .slide-title { font-size: 36px !important; }
+    .slide-sub   { font-size: 14px !important; }
+
+    /* Stat values slightly smaller */
+    .stat-val { font-size: 36px !important; }
+
+    /* Cards full width */
+    .card { padding: 16px 18px; }
+
+    /* Nav bar — bigger tap targets, anchored to bottom */
+    #nav {
+      position: fixed;
+      bottom: 16px;
+      padding: 12px 24px;
+      gap: 12px;
+    }
+    #nav button { font-size: 22px; padding: 6px 12px; }
+    .dot { width: 8px; height: 8px; }
+    .dot.on { width: 24px; }
+
+    /* Accent bar thinner on mobile */
+    .accent-bar { width: 3px; }
+
+    /* Neon signs — allow wrapping */
+    .neon-sign { white-space: normal !important; font-size: 14px !important; }
+
+    /* SVG visuals — constrain width */
+    svg { max-width: 100% !important; height: auto !important; }
+
+    /* Quote blocks */
+    .quote-block { padding: 14px 14px 14px 20px; }
+    .quote-text  { font-size: 14px !important; }
+
+    /* Bar chart — taller on mobile */
+    #barChart { height: 180px !important; }
+
+    /* Cover stats row — 2x2 grid */
+    .cover-stats {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 12px !important;
+    }
+    .cover-stat { border-right: none !important; padding-right: 0 !important; margin-right: 0 !important; }
+
+    /* Founder photo */
+    [style*="grid-template-columns:auto"] {
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+
+    /* Remove overflow:hidden from body so slides scroll */
+    body { overflow-x: hidden; overflow-y: auto; }
+  }
+</style>
+
+<style id="neon-logo-style">
+  @keyframes neonFlicker {
+    0%,19%,21%,23%,25%,54%,56%,100% {
+      filter: drop-shadow(0 0 6px rgba(141,198,63,0.9))
+              drop-shadow(0 0 14px rgba(141,198,63,0.6))
+              drop-shadow(0 0 28px rgba(141,198,63,0.35))
+              drop-shadow(0 0 50px rgba(29,216,221,0.2));
+      opacity: 1;
+    }
+    20%,24%,55% {
+      filter: drop-shadow(0 0 2px rgba(141,198,63,0.4));
+      opacity: 0.92;
+    }
+  }
+  @keyframes neonPulse {
+    0%,100% {
+      filter: drop-shadow(0 0 8px rgba(141,198,63,0.85))
+              drop-shadow(0 0 18px rgba(141,198,63,0.5))
+              drop-shadow(0 0 36px rgba(141,198,63,0.3))
+              drop-shadow(0 0 60px rgba(29,216,221,0.15));
+    }
+    50% {
+      filter: drop-shadow(0 0 12px rgba(141,198,63,1))
+              drop-shadow(0 0 24px rgba(141,198,63,0.7))
+              drop-shadow(0 0 48px rgba(141,198,63,0.4))
+              drop-shadow(0 0 80px rgba(29,216,221,0.25));
+    }
+  }
+  .neon-logo {
+    animation: neonFlicker 6s ease-in-out 1s both, neonPulse 3s ease-in-out 7s infinite;
+  }
+
+  @keyframes seeFlicker {
+    0%,89%,91%,96%,98%,100% {
+      opacity:1;
+      text-shadow:0 0 8px #8dc63f,0 0 18px rgba(141,198,63,0.6),0 0 32px rgba(141,198,63,0.3);
+    }
+    90%,97% { opacity:0.7; text-shadow:0 0 4px #8dc63f; }
+  }
+  .see-flicker { animation: seeFlicker 4s ease-in-out 1.5s infinite; display:inline-block; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+<!-- ══════════════════════════════════════════
+     SLIDE 1, COVER
+══════════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div class="accent-bar"></div>
+  <div class="glow" style="width:500px;height:500px;background:rgba(141,198,63,0.07);right:-100px;top:-80px;"></div>
+  <div class="glow" style="width:400px;height:400px;background:rgba(29,216,221,0.05);left:20%;bottom:-60px;"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;height:100%;align-items:center;position:relative;z-index:1;">
+    <!-- LEFT -->
+    <div>
+      <div class="label anim anim-1" style="margin-bottom:18px;">Patented Live Music Technology</div>
+      <div id="cover-title" style="font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,96px);line-height:0.92;margin-bottom:24px;color:var(--white);letter-spacing:0.04em;"></div>
+      <div class="divider anim anim-3"></div>
+      <div class="cover-stats anim anim-4">
+        <div class="cover-stat">
+          <div class="stat-val" id="cs1">$0K</div>
+          <div class="stat-label">All-Time<br>Volume</div>
+        </div>
+        <div class="cover-stat">
+          <div class="stat-val" id="cs2">0</div>
+          <div class="stat-label">All-Time<br>Transactions</div>
+        </div>
+        <div class="cover-stat">
+          <div class="stat-val" id="cs3">+0%</div>
+          <div class="stat-label">Revenue<br>Growth Q1</div>
+        </div>
+        <div class="cover-stat">
+          <div class="stat-val" id="cs4">0</div>
+          <div class="stat-label">Patent<br>Claims</div>
+        </div>
+      </div>
+      <div class="anim anim-5" style="margin-top:28px;">
+        <div class="label" style="margin-bottom:6px;">Raising</div>
+        <span style="font-family:'DM Sans',sans-serif;font-size:15px;color:var(--white);font-weight:500;">Raising $1M &nbsp;·&nbsp; Up to $2M via SAFE Note</span>
+      </div>
+    </div>
+    <!-- RIGHT -->
+    <div class="anim anim-3" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;">
+      <div style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;">
+        <!-- TIPSEE row -->
+        <div style="line-height:0.9;">
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:88px;color:#f0f4f8;letter-spacing:0.03em;text-shadow:0 0 12px rgba(255,255,255,0.2);">TIP</span><span class="see-flicker" style="font-family:'Bebas Neue',sans-serif;font-size:88px;letter-spacing:0.03em;color:#8dc63f;">SEE</span>
+        </div>
+        <!-- MUSIC row -->
+        <div style="line-height:1;margin-top:-4px;padding-left:3px;">
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:88px;color:#f0f4f8;letter-spacing:0.03em;text-shadow:0 0 10px rgba(255,255,255,0.15);">MUSIC</span>
+        </div>
+      </div>
+      <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);text-align:center;line-height:1.8;">
+        djackson@tipseemusic.com<br>
+        904-759-6240 &nbsp;·&nbsp; www.tipseemusic.com
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 2, THE PROBLEM
+══════════════════════════════════════════ -->
+<style>
+  /* Slide 2 visual animations */
+  @keyframes coinDrop {
+    0%   { transform: translateY(-10px); opacity: 1; }
+    60%  { transform: translateY(52px); opacity: 1; }
+    80%  { transform: translateY(52px); opacity: 0.5; }
+    100% { transform: translateY(52px); opacity: 0; }
+  }
+  @keyframes tipFade {
+    0%, 40% { opacity: 1; }
+    70%, 100% { opacity: 0.15; }
+  }
+  @keyframes funnelGlow {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(141,198,63,0.4)); }
+    50% { filter: drop-shadow(0 0 14px rgba(141,198,63,0.8)); }
+  }
+  @keyframes streamFlow {
+    0%   { stroke-dashoffset: 120; opacity: 0; }
+    20%  { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 1; }
+  }
+  @keyframes igPop {
+    0%, 60% { transform: scale(0.8); opacity: 0; }
+    80% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes followerCount {
+    0%   { opacity: 0; transform: translateY(4px); }
+    70%  { opacity: 0; }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  #s2 svg { overflow: visible; }
+  #s2.active .coin-anim  { animation: coinDrop 1.8s ease-in 0.4s infinite; }
+  #s2.active .tip-fade   { animation: tipFade 1.8s ease 0.4s infinite; }
+  #s2.active .funnel-svg { animation: funnelGlow 2.5s ease 0.8s infinite; }
+  #s2.active .stream-path { animation: streamFlow 1.2s ease 1.0s both; stroke-dasharray: 120; stroke-dashoffset: 120; }
+  #s2.active .ig-pop     { animation: igPop 0.8s cubic-bezier(.34,1.56,.64,1) 1.6s both; }
+  #s2.active .follower-count { animation: followerCount 1s ease 2s both; }
+</style>
+
+<div class="slide" id="s2">
+  <div class="accent-bar"></div>
+  <div class="slide-title anim anim-1">THE PROBLEM</div>
+  <div class="slide-sub anim anim-2">We live in a cashless world. Live music hasn't caught up.</div>
+  <div class="divider anim anim-2"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;flex:1;position:relative;z-index:1;align-items:stretch;">
+
+    <!-- CARD 1: No Cash -->
+    <div class="card green-top" style="display:flex;flex-direction:column;gap:14px;">
+      <span class="tag tag-green" style="font-size:10px;">No Cash</span>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:19px;color:var(--white);line-height:1.2;">No Cash,<br>No Tips</div>
+
+      <!-- Animated tip jar visual -->
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+        <svg width="140" height="130" viewBox="0 0 140 130">
+          <!-- Tip jar outline -->
+          <rect x="45" y="60" width="50" height="52" rx="5" fill="rgba(141,198,63,0.08)" stroke="rgba(141,198,63,0.4)" stroke-width="1.5"/>
+          <rect x="45" y="55" width="50" height="12" rx="3" fill="rgba(141,198,63,0.12)" stroke="rgba(141,198,63,0.4)" stroke-width="1.5"/>
+          <text x="70" y="95" font-family="Space Mono" font-size="9" fill="rgba(141,198,63,0.5)" text-anchor="middle">TIPS</text>
+          <!-- Coin that drops and disappears -->
+          <g class="coin-anim tip-fade">
+            <circle cx="70" cy="32" r="8" fill="#8dc63f" opacity="0.9"/>
+            <text x="70" y="36" font-family="Bebas Neue" font-size="10" fill="#0a1628" text-anchor="middle">$</text>
+          </g>
+          <!-- X mark -->
+          <g transform="translate(88,62)">
+            <circle cx="0" cy="0" r="10" fill="rgba(220,60,60,0.15)" stroke="rgba(220,60,60,0.5)" stroke-width="1.5"/>
+            <line x1="-5" y1="-5" x2="5" y2="5" stroke="#e05555" stroke-width="2" stroke-linecap="round"/>
+            <line x1="5" y1="-5" x2="-5" y2="5" stroke="#e05555" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <text x="70" y="126" font-family="DM Sans" font-size="10" fill="rgba(122,155,181,0.8)" text-anchor="middle">jar stays empty</text>
+        </svg>
+      </div>
+
+      <div class="body-text" style="font-size:14px;line-height:1.6;">Most fans don't carry cash. Artists lose income every night because the tip jar sits empty. Not because fans don't want to tip.</div>
+    </div>
+
+    <!-- CARD 2: Venmo Shrinking -->
+    <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+      <span class="tag tag-cyan" style="font-size:10px;">Security</span>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:19px;color:var(--white);line-height:1.2;">Venmo: A Shrinking<br>Workaround</div>
+
+      <!-- TipSee QR → all payment methods → single payout -->
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+        <svg width="200" height="150" viewBox="0 0 200 150" style="overflow:visible;">
+          <!-- QR code (left) -->
+          <rect x="2" y="55" width="38" height="38" rx="5" fill="rgba(29,216,221,0.1)" stroke="rgba(29,216,221,0.45)" stroke-width="1.5"/>
+          <!-- QR grid pattern -->
+          <rect x="7" y="60" width="8" height="8" rx="1" fill="rgba(29,216,221,0.5)"/>
+          <rect x="17" y="60" width="4" height="4" rx="1" fill="rgba(29,216,221,0.4)"/>
+          <rect x="23" y="60" width="8" height="8" rx="1" fill="rgba(29,216,221,0.5)"/>
+          <rect x="7" y="70" width="4" height="8" rx="1" fill="rgba(29,216,221,0.4)"/>
+          <rect x="13" y="72" width="8" height="4" rx="1" fill="rgba(29,216,221,0.35)"/>
+          <rect x="23" y="70" width="8" height="4" rx="1" fill="rgba(29,216,221,0.4)"/>
+          <rect x="7" y="80" width="8" height="8" rx="1" fill="rgba(29,216,221,0.5)"/>
+          <rect x="17" y="78" width="5" height="5" rx="1" fill="rgba(29,216,221,0.35)"/>
+          <rect x="25" y="80" width="6" height="8" rx="1" fill="rgba(29,216,221,0.4)"/>
+          <text x="21" y="102" font-family="Space Mono" font-size="6.5" fill="rgba(29,216,221,0.8)" text-anchor="middle">TIPSEE QR</text>
+
+          <!-- 6 payment pill boxes (middle column) -->
+          <!-- Apple Pay -->
+          <rect x="62" y="4" width="58" height="18" rx="4" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+          <text x="91" y="16" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.85)" text-anchor="middle">Apple Pay</text>
+          <!-- Google Pay -->
+          <rect x="62" y="28" width="58" height="18" rx="4" fill="rgba(66,133,244,0.12)" stroke="rgba(66,133,244,0.4)" stroke-width="1"/>
+          <text x="91" y="40" font-family="Space Mono" font-size="7" fill="rgba(120,180,255,0.9)" text-anchor="middle">Google Pay</text>
+          <!-- Samsung Pay -->
+          <rect x="62" y="52" width="58" height="18" rx="4" fill="rgba(29,216,221,0.1)" stroke="rgba(29,216,221,0.35)" stroke-width="1"/>
+          <text x="91" y="64" font-family="Space Mono" font-size="7" fill="rgba(29,216,221,0.9)" text-anchor="middle">Samsung Pay</text>
+          <!-- Cash App -->
+          <rect x="62" y="76" width="58" height="18" rx="4" fill="rgba(0,212,88,0.1)" stroke="rgba(0,212,88,0.4)" stroke-width="1"/>
+          <text x="91" y="88" font-family="Space Mono" font-size="7" fill="rgba(0,212,88,0.9)" text-anchor="middle">Cash App</text>
+          <!-- All Cards -->
+          <rect x="62" y="100" width="58" height="18" rx="4" fill="rgba(141,198,63,0.12)" stroke="rgba(141,198,63,0.4)" stroke-width="1"/>
+          <text x="91" y="112" font-family="Space Mono" font-size="7" fill="rgba(141,198,63,0.9)" text-anchor="middle">All Cards</text>
+          <!-- +More -->
+          <rect x="62" y="124" width="58" height="18" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="91" y="136" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.4)" text-anchor="middle">+ More</text>
+
+          <!-- Lines: QR → each payment pill -->
+          <line x1="40" y1="74" x2="62" y2="13" stroke="rgba(29,216,221,0.3)" stroke-width="1"/>
+          <line x1="40" y1="74" x2="62" y2="37" stroke="rgba(29,216,221,0.3)" stroke-width="1"/>
+          <line x1="40" y1="74" x2="62" y2="61" stroke="rgba(29,216,221,0.35)" stroke-width="1"/>
+          <line x1="40" y1="74" x2="62" y2="85" stroke="rgba(29,216,221,0.3)" stroke-width="1"/>
+          <line x1="40" y1="74" x2="62" y2="109" stroke="rgba(29,216,221,0.25)" stroke-width="1"/>
+          <line x1="40" y1="74" x2="62" y2="133" stroke="rgba(29,216,221,0.15)" stroke-width="1"/>
+
+          <!-- Funnel lines: each payment → single payout -->
+          <line x1="120" y1="13" x2="152" y2="69" stroke="rgba(141,198,63,0.35)" stroke-width="1"/>
+          <line x1="120" y1="37" x2="152" y2="69" stroke="rgba(141,198,63,0.35)" stroke-width="1"/>
+          <line x1="120" y1="61" x2="152" y2="69" stroke="rgba(141,198,63,0.45)" stroke-width="1"/>
+          <line x1="120" y1="85" x2="152" y2="69" stroke="rgba(141,198,63,0.35)" stroke-width="1"/>
+          <line x1="120" y1="109" x2="152" y2="69" stroke="rgba(141,198,63,0.3)" stroke-width="1"/>
+          <line x1="120" y1="133" x2="152" y2="69" stroke="rgba(141,198,63,0.2)" stroke-width="1"/>
+
+          <!-- Single payout circle -->
+          <circle cx="163" cy="69" r="22" fill="rgba(141,198,63,0.15)" stroke="rgba(141,198,63,0.7)" stroke-width="2"/>
+          <text x="163" y="64" font-family="Bebas Neue" font-size="14" fill="#8dc63f" text-anchor="middle">1</text>
+          <text x="163" y="76" font-family="Space Mono" font-size="6" fill="rgba(141,198,63,0.9)" text-anchor="middle">PAYOUT</text>
+          <text x="163" y="87" font-family="Space Mono" font-size="6" fill="rgba(141,198,63,0.7)" text-anchor="middle">PROTECTED</text>
+        </svg>
+      </div>
+
+      <div class="body-text" style="font-size:13px;line-height:1.6;">Every payment method fans use flows through TipSee into one clean, protected artist payout. No chargebacks, no fraud exposure.</div>
+    </div>
+
+    <!-- CARD 3: Fan Connection top-down flow -->
+    <div class="card green-top" style="display:flex;flex-direction:column;gap:10px;">
+      <span class="tag tag-green" style="font-size:10px;">Fan Data</span>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:19px;color:var(--white);line-height:1.2;">Zero Fan<br>Connection</div>
+
+      <!-- Top-down flow: QR → Setlist → Payment → Social Follow -->
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0;width:160px;">
+
+          <!-- Step 1: QR Scan -->
+          <div style="background:rgba(29,216,221,0.1);border:1px solid rgba(29,216,221,0.4);border-radius:7px;padding:7px 18px;width:100%;text-align:center;">
+            <div style="font-family:'Space Mono',monospace;font-size:8px;color:rgba(29,216,221,0.6);letter-spacing:0.1em;margin-bottom:2px;">STEP 1</div>
+            <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;color:var(--white);">📱 QR Scan</div>
+          </div>
+          <!-- Arrow -->
+          <svg width="16" height="18" viewBox="0 0 16 18"><line x1="8" y1="0" x2="8" y2="12" stroke="rgba(141,198,63,0.5)" stroke-width="1.5"/><polygon points="4,10 8,17 12,10" fill="rgba(141,198,63,0.5)"/></svg>
+
+          <!-- Step 2: Setlist -->
+          <div style="background:rgba(141,198,63,0.1);border:1px solid rgba(141,198,63,0.35);border-radius:7px;padding:7px 18px;width:100%;text-align:center;">
+            <div style="font-family:'Space Mono',monospace;font-size:8px;color:rgba(141,198,63,0.6);letter-spacing:0.1em;margin-bottom:2px;">STEP 2</div>
+            <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;color:var(--white);">🎵 Pick a Song</div>
+          </div>
+          <!-- Arrow -->
+          <svg width="16" height="18" viewBox="0 0 16 18"><line x1="8" y1="0" x2="8" y2="12" stroke="rgba(141,198,63,0.5)" stroke-width="1.5"/><polygon points="4,10 8,17 12,10" fill="rgba(141,198,63,0.5)"/></svg>
+
+          <!-- Step 3: Payment -->
+          <div style="background:rgba(141,198,63,0.1);border:1px solid rgba(141,198,63,0.35);border-radius:7px;padding:7px 18px;width:100%;text-align:center;">
+            <div style="font-family:'Space Mono',monospace;font-size:8px;color:rgba(141,198,63,0.6);letter-spacing:0.1em;margin-bottom:2px;">STEP 3</div>
+            <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;color:var(--white);">💳 Payment</div>
+          </div>
+          <!-- Arrow -->
+          <svg width="16" height="18" viewBox="0 0 16 18"><line x1="8" y1="0" x2="8" y2="12" stroke="rgba(141,198,63,0.5)" stroke-width="1.5"/><polygon points="4,10 8,17 12,10" fill="rgba(141,198,63,0.5)"/></svg>
+
+          <!-- Step 4: Social Follow -->
+          <div style="background:rgba(193,53,132,0.12);border:1px solid rgba(193,53,132,0.45);border-radius:7px;padding:7px 18px;width:100%;text-align:center;">
+            <div style="font-family:'Space Mono',monospace;font-size:8px;color:rgba(220,100,180,0.7);letter-spacing:0.1em;margin-bottom:2px;">STEP 4</div>
+            <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;color:var(--white);">📷 Follow on Social</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="body-text" style="font-size:13px;line-height:1.6;">Every interaction moves the fan deeper. A scan becomes a song request, a payment, and a social follow — turning a stranger into a fan for life.</div>
+    </div>
+
+  </div>
+
+  <div class="anim anim-5" style="margin-top:14px;background:var(--green);border-radius:6px;padding:10px 20px;position:relative;z-index:1;">
+    <span style="font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--navy);">83% of customers more likely to return to venues with live music &nbsp;·&nbsp; 70% spend more on food &amp; drinks &nbsp;·&nbsp; 82% recommend venues with live music &nbsp;(Source: BMI)</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 3, THE SOLUTION
+══════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="accent-bar"></div>
+  <div class="slide-title anim anim-1">THE SOLUTION</div>
+  <div class="slide-sub anim anim-2">A patented, QR-based live music operating system, no app download required.</div>
+  <div class="divider anim anim-2"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;position:relative;z-index:1;">
+    <!-- Steps -->
+    <div class="grid-2 anim anim-3" style="grid-template-columns:1fr 1fr;align-content:start;gap:16px;">
+      <div class="card">
+        <div class="step-num">01</div>
+        <div class="strong" style="font-family:'DM Sans';font-size:14px;margin:6px 0 6px;">Scan QR at Venue</div>
+        <div class="body-text" style="font-size:13px;">Fan scans a QR code, no app, no signup. Instant access.</div>
+      </div>
+      <div class="card">
+        <div class="step-num">02</div>
+        <div class="strong" style="font-family:'DM Sans';font-size:14px;margin:6px 0 6px;">Pick a Song or Tip</div>
+        <div class="body-text" style="font-size:13px;">Fan sees the artist's live playlist, selects a request &amp; submits payment.</div>
+      </div>
+      <div class="card">
+        <div class="step-num">03</div>
+        <div class="strong" style="font-family:'DM Sans';font-size:14px;margin:6px 0 6px;">Performance Verified</div>
+        <div class="body-text" style="font-size:13px;">Platform confirms the song was actually performed before payment completes.</div>
+      </div>
+      <div class="card">
+        <div class="step-num">04</div>
+        <div class="strong" style="font-family:'DM Sans';font-size:14px;margin:6px 0 6px;">Artist Gets Paid</div>
+        <div class="body-text" style="font-size:13px;">Funds route automatically. Artist earns more. Fan gets what they paid for.</div>
+      </div>
+    </div>
+    <!-- Platform includes -->
+    <div class="card green-top anim anim-4" style="align-self:start;">
+      <div class="label" style="margin-bottom:14px;">Platform Includes</div>
+      <div class="feature-cols">
+        <div class="check-item">Song Requests + Verified Tipping</div>
+        <div class="check-item">Geofenced Venue Messaging</div>
+        <div class="check-item">Merch &amp; VIP Upgrades at Live Shows</div>
+        <div class="check-item">Artist &amp; Venue Ratings Engine</div>
+        <div class="check-item">Fan CRM, Email Capture from Stage</div>
+        <div class="check-item">Royalty Verification (Patented)</div>
+        <div class="check-item">Automated Tour Booking &amp; Routing</div>
+        <div class="check-item">Apple Pay, Google Pay, All Cards</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 4, TRACTION
+══════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="accent-bar"></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+    <div>
+      <div class="slide-title anim anim-1">TRACTION</div>
+      <div class="slide-sub anim anim-2" style="display:flex;align-items:center;gap:10px;">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(141,198,63,0.7);animation:livePulse 1.8s ease-out infinite;flex-shrink:0;"></span>
+        End of Q1 2026. Organic growth, zero paid marketing.
+      </div>
+    </div>
+  </div>
+  <div class="divider anim anim-2"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1.05fr;gap:20px;flex:1;position:relative;z-index:1;">
+    <!-- LEFT -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="grid-2 anim anim-3" style="gap:12px;">
+        <div class="card"><div class="stat-val" id="t1">$0K</div><div class="stat-label">All-Time Volume</div></div>
+        <div class="card"><div class="stat-val" id="t2">0</div><div class="stat-label">All-Time Transactions</div></div>
+      </div>
+      <div class="card anim anim-4">
+        <div class="label" style="margin-bottom:10px;color:var(--cyan);">Q1 2026 Growth</div>
+        <div class="grid-2" style="gap:10px;">
+          <div><div class="stat-val" id="t3" style="font-size:34px;">+0%</div><div class="stat-label">Revenue Growth</div></div>
+          <div><div class="stat-val" id="t4" style="font-size:34px;">+0%</div><div class="stat-label">New Fan Sign-Ups*</div></div>
+          <div><div class="stat-val" id="t5" style="font-size:34px;">$0</div><div class="stat-label">Avg Spend per Fan (+40%)</div></div>
+          <div><div class="stat-val" id="t6" style="font-size:34px;">0%</div><div class="stat-label">Dispute Rate (was 0.35%)</div></div>
+        </div>
+        <div style="margin-top:8px;font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);">*Organic, zero paid marketing</div>
+      </div>
+      <div class="card anim anim-5" style="flex:1;background:#06111d;">
+        <div class="label" style="margin-bottom:12px;">Nashville Venues Where You Can Find TipSee</div>
+
+        <style>
+          .neon-sign {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            line-height: 1;
+            display: inline-block;
+            white-space: nowrap;
+          }
+          @keyframes nf1 { 0%,18%,20%,100% { opacity:1; } 19% { opacity:0.85; } }
+          @keyframes nf2 { 0%,35%,37%,39%,100% { opacity:1; } 36%,38% { opacity:0.8; } }
+          @keyframes nf3 { 0%,52%,54%,100% { opacity:1; } 53% { opacity:0.88; } }
+          @keyframes nf4 { 0%,12%,14%,62%,64%,100% { opacity:1; } 13%,63% { opacity:0.82; } }
+          @keyframes nf5 { 0%,44%,46%,48%,100% { opacity:1; } 45%,47% { opacity:0.78; } }
+          @keyframes nf6 { 0%,28%,30%,100% { opacity:1; } 29% { opacity:0.9; } }
+          @keyframes nf7 { 0%,70%,72%,74%,100% { opacity:1; } 71%,73% { opacity:0.85; } }
+          @keyframes nf8 { 0%,22%,24%,26%,100% { opacity:1; } 23%,25% { opacity:0.82; } }
+          @keyframes nf9 { 0%,58%,60%,100% { opacity:1; } 59% { opacity:0.87; } }
+
+          #s4.active .ns1 { animation: nf1 5.1s ease-in-out 0.3s infinite; }
+          #s4.active .ns2 { animation: nf2 6.3s ease-in-out 0.8s infinite; }
+          #s4.active .ns3 { animation: nf3 4.7s ease-in-out 1.2s infinite; }
+          #s4.active .ns4 { animation: nf4 7.2s ease-in-out 0.5s infinite; }
+          #s4.active .ns5 { animation: nf5 5.8s ease-in-out 1.5s infinite; }
+          #s4.active .ns6 { animation: nf6 6.9s ease-in-out 0.2s infinite; }
+          #s4.active .ns7 { animation: nf7 5.5s ease-in-out 1.0s infinite; }
+          #s4.active .ns8 { animation: nf8 6.1s ease-in-out 0.6s infinite; }
+          #s4.active .ns9 { animation: nf9 4.9s ease-in-out 1.3s infinite; }
+        </style>
+
+        <div style="display:flex;flex-direction:column;gap:5px;">
+
+          <div class="ns1" style="padding:4px 10px;border-radius:4px;background:rgba(255,20,147,0.06);border:1px solid rgba(255,20,147,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#ff69b4;text-shadow:0 0 4px #ff69b4,0 0 10px #ff1493,0 0 20px #ff1493,0 0 36px rgba(255,20,147,0.5);">Tootsie's Orchid Lounge</span>
+          </div>
+
+          <div class="ns2" style="padding:4px 10px;border-radius:4px;background:rgba(255,60,20,0.06);border:1px solid rgba(255,80,20,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#ff7040;text-shadow:0 0 4px #ff7040,0 0 10px #ff3300,0 0 20px #ff3300,0 0 36px rgba(255,60,20,0.5);">Kid Rock's Honky Tonk</span>
+          </div>
+
+          <div class="ns3" style="padding:4px 10px;border-radius:4px;background:rgba(0,140,255,0.06);border:1px solid rgba(0,140,255,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#4db8ff;text-shadow:0 0 4px #4db8ff,0 0 10px #0088ff,0 0 20px #0088ff,0 0 36px rgba(0,140,255,0.5);">Detroit Cowboy</span>
+          </div>
+
+          <div class="ns4" style="padding:4px 10px;border-radius:4px;background:rgba(255,180,0,0.06);border:1px solid rgba(255,180,0,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#ffcc44;text-shadow:0 0 4px #ffcc44,0 0 10px #ffaa00,0 0 20px #ffaa00,0 0 36px rgba(255,170,0,0.5);">Dierks Bentley's Whiskey Row</span>
+          </div>
+
+          <div class="ns5" style="padding:4px 10px;border-radius:4px;background:rgba(50,220,80,0.06);border:1px solid rgba(50,200,80,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#66ff88;text-shadow:0 0 4px #66ff88,0 0 10px #22cc55,0 0 20px #22cc55,0 0 36px rgba(50,200,80,0.5);">Jason Aldean's Kitchen + Bar</span>
+          </div>
+
+          <div class="ns6" style="padding:4px 10px;border-radius:4px;background:rgba(255,100,160,0.06);border:1px solid rgba(255,100,160,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#ff88bb;text-shadow:0 0 4px #ff88bb,0 0 10px #ff4499,0 0 20px #ff4499,0 0 36px rgba(255,80,150,0.5);">Miranda Lambert's Casa Rosa</span>
+          </div>
+
+          <div class="ns7" style="padding:4px 10px;border-radius:4px;background:rgba(0,220,220,0.06);border:1px solid rgba(0,200,220,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#44e8e8;text-shadow:0 0 4px #44e8e8,0 0 10px #00cccc,0 0 20px #00cccc,0 0 36px rgba(0,200,200,0.5);">Morgan Wallen's This Bar</span>
+          </div>
+
+          <div class="ns8" style="padding:4px 10px;border-radius:4px;background:rgba(255,140,0,0.06);border:1px solid rgba(255,140,0,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#ffaa44;text-shadow:0 0 4px #ffaa44,0 0 10px #ff8800,0 0 20px #ff8800,0 0 36px rgba(255,130,0,0.5);">Luke Bryan's 32 Bridge</span>
+          </div>
+
+          <div class="ns9" style="padding:4px 10px;border-radius:4px;background:rgba(160,80,255,0.06);border:1px solid rgba(160,80,255,0.2);">
+            <span class="neon-sign" style="font-size:13px;color:#cc88ff;text-shadow:0 0 4px #cc88ff,0 0 10px #aa44ff,0 0 20px #aa44ff,0 0 36px rgba(150,60,255,0.5);">Honky Tonk Central</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <!-- RIGHT -->
+    <div style="display:flex;flex-direction:column;gap:10px;flex:1;">
+
+      <div class="quote-block anim anim-3" style="background:var(--card);border-radius:8px;padding:16px 18px 16px 22px;flex:1;">
+        <div class="quote-text" style="font-size:13px;line-height:1.6;">"TipSee truly transformed our live performances by empowering us to connect with our audience in real-time while enhancing our ability to engage and adapt to the crowd's energy. If you want to increase your band's exposure and revenue, sign up for TipSee immediately!"</div>
+        <div class="quote-attr" style="font-size:10px;margin-top:10px;">Nick Alligood, Lead Singer, Blackout — #1 Band on Broadway</div>
+      </div>
+
+      <div class="quote-block anim anim-4" style="background:var(--card);border-radius:8px;padding:16px 18px 16px 22px;flex:1;">
+        <div class="quote-text" style="font-size:13px;line-height:1.6;">"That's definitely the most tips I've ever made at a public venue. It was really fun having requests just show up one after another instead of having everyone trying to yell over the song to tell me what they want to hear next."</div>
+        <div class="quote-attr" style="font-size:10px;margin-top:10px;">Jimmy Nash — Quote from Jimmy's first show in Florida</div>
+      </div>
+
+      <div class="quote-block anim anim-5" style="background:var(--card);border-radius:8px;padding:16px 18px 16px 22px;flex:1;">
+        <div class="quote-text" style="font-size:13px;line-height:1.6;">"I love using TipSee for my band. The web app looks great, it's super easy to use, and we get paid out fast. Since most people don't carry cash anymore, we've made thousands in tips through TipSee's phone wallet feature. It's the only app I recommend a band should work with."</div>
+        <div class="quote-attr" style="font-size:10px;margin-top:10px;">Jer Gregg, Director of Artist &amp; Venue Bookings, TC Group — Largest live music venue company in the US (Morgan Wallen, Jason Aldean, Miranda Lambert)</div>
+      </div>
+
+      <div class="quote-block anim anim-6" style="background:var(--card);border-radius:8px;padding:16px 18px 16px 22px;flex:1;">
+        <div class="quote-text" style="font-size:13px;line-height:1.6;">"I've tried all the variations of asking for tips. TipSee has been a great platform, people can find my social media through it, it's not invasive, not pushy. TipSee is changing the game!"</div>
+        <div class="quote-attr" style="font-size:10px;margin-top:10px;">Laura Walsh — Record setting earnings on TipSee, performing at the biggest venues on Broadway</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 5, PATENT MOAT
+══════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="accent-bar"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;" class="anim anim-1">
+    <div class="slide-title">THE PATENT MOAT</div>
+    <div style="background:var(--green);border-radius:6px;padding:10px 20px;">
+      <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:var(--navy);">✓ ALL 22 CLAIMS APPROVED</span>
+    </div>
+  </div>
+  <div class="label anim anim-2" style="margin-top:8px;">U.S. Patent #18/207,186 · Artist Live Performance Booking Management Platform</div>
+  <div class="divider anim anim-2"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1;position:relative;z-index:1;">
+    <!-- LEFT -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card anim anim-3" style="border-color:rgba(141,198,63,0.4);display:flex;flex-direction:column;justify-content:center;min-height:130px;">
+        <div class="label" style="color:var(--green);margin-bottom:14px;">Core Claim</div>
+        <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,28px);color:var(--white);line-height:1.3;">Verified conditional payments tied to live music performances.</div>
+      </div>
+      <div class="anim anim-4">
+        <div class="label" style="margin-bottom:10px;">22 Protected Claim Categories</div>
+        <div class="claim-grid">
+          <div class="claim-item">Song Requests + Verified Tipping</div>
+          <div class="claim-item">Merch &amp; E-Commerce at Live Shows</div>
+          <div class="claim-item">VIP Access &amp; Real-Time Privileges</div>
+          <div class="claim-item">Fan CRM &amp; Audience Messaging</div>
+          <div class="claim-item">Geofencing Logic (in/out venue)</div>
+          <div class="claim-item">Artist &amp; Venue Rating Systems</div>
+          <div class="claim-item">Royalty &amp; IP Verification</div>
+          <div class="claim-item">Automated Tour Routing</div>
+          <div class="claim-item">Booking Fee Processing</div>
+        </div>
+      </div>
+    </div>
+    <!-- RIGHT -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="label anim anim-3" style="margin-bottom:2px;">Why This Matters for Investors</div>
+      <div class="card anim anim-4">
+        <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;color:var(--white);margin-bottom:6px;">🏰 Defensible Moat</div>
+        <div class="body-text">6+ well-funded competitors entered the market since 2019. TipSee outlasted them all, and is the only one with a patent.</div>
+      </div>
+      <div class="card anim anim-5">
+        <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;color:var(--white);margin-bottom:6px;">🎵 Royalty Data Play</div>
+        <div class="body-text">Patented setlist verification positions TipSee as a future PRO data partner, a multi-billion dollar industry running on honor-system data today.</div>
+      </div>
+      <div class="card anim anim-6">
+        <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;color:var(--white);margin-bottom:6px;">📜 Licensing Revenue</div>
+        <div class="body-text">The patent enables white-label licensing to major tours, ticketing platforms, and venue chains as a standalone revenue stream.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 6, BUSINESS MODEL
+══════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="accent-bar"></div>
+  <div class="slide-title anim anim-1">BUSINESS MODEL</div>
+  <div class="divider anim anim-2"></div>
+
+  <div class="grid-2 anim anim-3" style="flex:1;position:relative;z-index:1;gap:14px;">
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div><div class="phase-row"><div class="phase-title" style="font-size:17px;">💳 Transaction Fees</div><span class="tag tag-live">Live Now</span></div>
+      <div class="body-text" style="font-size:15px;margin-top:6px;">Percentage of every tip, song request and merch purchase processed through the platform.</div></div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:10px;color:var(--green);">AT SCALE: $2–4M ARR across 5,000 active artists</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div><div class="phase-row"><div class="phase-title" style="font-size:17px;">🎤 Artist Subscriptions</div><span class="tag tag-p2">Phase 2</span></div>
+      <div class="body-text" style="font-size:15px;margin-top:6px;">Monthly SaaS tier for artists: analytics, setlist tools, fan CRM, and booking access.</div></div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:10px;color:var(--cyan);">AT SCALE: $3M ARR at 5,000 artists @ $50/mo</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div><div class="phase-row"><div class="phase-title" style="font-size:17px;">🏟 Venue Subscriptions</div><span class="tag tag-p2">Phase 2</span></div>
+      <div class="body-text" style="font-size:15px;margin-top:6px;">Venue dashboard, CRM plugins, talent discovery, and performance reporting.</div></div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:10px;color:var(--cyan);">AT SCALE: $12M ARR at 2,000 venues @ $500/mo</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div><div class="phase-row"><div class="phase-title" style="font-size:17px;">🎫 Booking Fees</div><span class="tag tag-p2">Phase 2</span></div>
+      <div class="body-text" style="font-size:15px;margin-top:6px;">Commission on every booking completed through the Rhythm Router system.</div></div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:10px;color:var(--cyan);">AT SCALE: $1.5M ARR at 10% of $15M in bookings</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div><div class="phase-row"><div class="phase-title" style="font-size:17px;">🎵 Royalty Data Licensing</div><span class="tag tag-p3">Phase 3</span></div>
+      <div class="body-text" style="font-size:15px;margin-top:6px;">Verified setlist data sold to PROs (ASCAP, BMI) and streaming platforms.</div></div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);">AT SCALE: $5M+ in licensing deals (PRO market: $4B)</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <div><div class="phase-row"><div class="phase-title" style="font-size:17px;">📢 Advertising</div><span class="tag tag-p3">Phase 3</span></div>
+      <div class="body-text" style="font-size:15px;margin-top:6px;">In-venue brand targeting via real-time audience data. Bud Light, Jack Daniel's, Spotify.</div></div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);">AT SCALE: $3M+ in sponsorships at national rollout</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 7, MEDIA & COMMUNITY
+══════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="accent-bar"></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;" class="anim anim-1">
+    <div class="slide-title">MEDIA &amp; COMMUNITY</div>
+    <div style="font-family:'DM Sans',sans-serif;font-style:italic;font-size:14px;color:var(--green);">Building the brand beyond the app.</div>
+  </div>
+  <div class="divider anim anim-2"></div>
+
+  <div class="grid-2 anim anim-3" style="flex:1;position:relative;z-index:1;gap:24px;">
+    <!-- Podcast -->
+    <div class="card" style="border-color:rgba(141,198,63,0.3);display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:16px;align-items:center;">
+        <div style="width:52px;height:52px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">🎙</div>
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--white);letter-spacing:0.05em;">TALKIN' TIPSEE</div>
+          <div class="label" style="color:var(--green);">Podcast Network</div>
+        </div>
+      </div>
+
+      <!-- Multi-show network visual -->
+      <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:14px;border:1px solid rgba(141,198,63,0.15);">
+        <div class="label" style="color:var(--green);margin-bottom:10px;">With Funding: Barstool Sports Model</div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;">
+          <!-- Hub -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="width:52px;height:52px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--navy);text-align:center;line-height:1.1;">TIP<br>SEE</div>
+            <div style="font-family:'Space Mono',monospace;font-size:7px;color:var(--green);">NETWORK</div>
+          </div>
+          <!-- Lines -->
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="width:24px;height:1px;background:rgba(141,198,63,0.5);"></div>
+              <div style="background:rgba(141,198,63,0.12);border:1px solid rgba(141,198,63,0.4);border-radius:5px;padding:5px 10px;font-family:'Space Mono',monospace;font-size:8px;color:var(--green);">🎸 Country Artists Show</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="width:24px;height:1px;background:rgba(29,216,221,0.5);"></div>
+              <div style="background:rgba(29,216,221,0.08);border:1px solid rgba(29,216,221,0.3);border-radius:5px;padding:5px 10px;font-family:'Space Mono',monospace;font-size:8px;color:var(--cyan);">🏟 Venue Owners Show</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="width:24px;height:1px;background:rgba(141,198,63,0.5);"></div>
+              <div style="background:rgba(141,198,63,0.12);border:1px solid rgba(141,198,63,0.4);border-radius:5px;padding:5px 10px;font-family:'Space Mono',monospace;font-size:8px;color:var(--green);">🎟 Fan Experience Show</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="width:24px;height:1px;background:rgba(29,216,221,0.5);"></div>
+              <div style="background:rgba(29,216,221,0.08);border:1px solid rgba(29,216,221,0.3);border-radius:5px;padding:5px 10px;font-family:'Space Mono',monospace;font-size:8px;color:var(--cyan);">💼 Founder & Investor Show</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div><div class="label" style="color:var(--green);margin-bottom:2px;">Distribution</div><div class="body-text" style="font-size:13px;">Spotify, Apple Podcasts, YouTube, cross-promoted through TipSee's artist and venue network.</div></div>
+        <div><div class="label" style="color:var(--green);margin-bottom:2px;">Brand Moat</div><div class="body-text" style="font-size:13px;">Positions TipSee as the authoritative media voice of the live music economy, not just a payments app.</div></div>
+      </div>
+    </div>
+
+    <!-- Newsletter -->
+    <div class="card" style="border-color:rgba(29,216,221,0.3);display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:16px;align-items:center;">
+        <div style="width:52px;height:52px;background:var(--cyan2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;">📰</div>
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--white);letter-spacing:0.05em;">TIPSEE BUZZ</div>
+          <div class="label">Newsletter</div>
+        </div>
+      </div>
+
+      <!-- Beer fill animation visual -->
+      <style>
+        @keyframes beerFill {
+          0%   { height: 0%; opacity: 0.9; }
+          100% { height: 78%; opacity: 1; }
+        }
+        @keyframes foam {
+          0%,100% { transform: scaleX(1); }
+          50% { transform: scaleX(1.04); }
+        }
+        @keyframes bubble1 { 0%{transform:translateY(0);opacity:0.8} 100%{transform:translateY(-40px);opacity:0} }
+        @keyframes bubble2 { 0%{transform:translateY(0);opacity:0.7} 100%{transform:translateY(-30px);opacity:0} }
+        #s7.active .beer-liquid { animation: beerFill 1.8s cubic-bezier(.2,.8,.3,1) 0.4s both; }
+        #s7.active .beer-foam   { animation: foam 2s ease-in-out 2.2s infinite; }
+        #s7.active .bub1 { animation: bubble1 1.4s ease-in 2s infinite; }
+        #s7.active .bub2 { animation: bubble2 1.8s ease-in 2.4s infinite; }
+      </style>
+      <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:12px 14px;border:1px solid rgba(29,216,221,0.15);display:flex;gap:16px;align-items:center;">
+        <!-- Beer glass SVG -->
+        <div style="flex-shrink:0;">
+          <svg width="64" height="90" viewBox="0 0 64 90" style="overflow:visible;">
+            <!-- Glass outline -->
+            <path d="M14 8 L10 82 Q10 86 14 86 L50 86 Q54 86 54 82 L50 8 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+            <!-- Liquid fill (clipped) -->
+            <clipPath id="glassClip">
+              <path d="M14.5 8.5 L10.5 82 Q10.5 85.5 14 85.5 L50 85.5 Q53.5 85.5 53.5 82 L49.5 8.5 Z"/>
+            </clipPath>
+            <g clip-path="url(#glassClip)">
+              <!-- Liquid -->
+              <rect class="beer-liquid" x="10" y="8" width="44" height="0%" fill="rgba(255,180,30,0.75)" style="transform-origin:bottom;transform-box:fill-box;"/>
+              <!-- Foam -->
+              <ellipse class="beer-foam" cx="32" cy="10" rx="20" ry="6" fill="rgba(255,245,200,0.9)"/>
+            </g>
+            <!-- Bubbles -->
+            <circle class="bub1" cx="28" cy="72" r="2" fill="rgba(255,210,60,0.6)"/>
+            <circle class="bub2" cx="36" cy="68" r="1.5" fill="rgba(255,210,60,0.5)"/>
+            <!-- Handle -->
+            <path d="M54 30 Q68 30 68 48 Q68 66 54 66" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <!-- Morning Brew comparison -->
+        <div style="flex:1;">
+          <div class="label" style="margin-bottom:4px;">The Morning Brew Opportunity</div>
+          <div class="body-text" style="font-size:13px;line-height:1.5;"><span class="strong">Morning Brew sold for $75M</span> building a daily brief for business readers. TipSee Buzz is that for live music — fans, artists, and venue pros, fueled by first-party data no competitor has.</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div><div class="label" style="margin-bottom:2px;">Content Pillars</div><div class="body-text" style="font-size:13px;">Artist spotlights, venue news, TipSee data insights — top tipped songs, avg spend trends, market expansion updates.</div></div>
+        <div><div class="label" style="margin-bottom:2px;">Fan-to-Email Flywheel</div><div class="body-text" style="font-size:13px;">Every TipSee QR scan is a subscriber opportunity, building a first-party email list organically at every show.</div></div>
+        <div><div class="label" style="margin-bottom:2px;">Monetization</div><div class="body-text" style="font-size:13px;">Sponsor integration (Bud Light, Jack Daniel's, Spotify), paid tiers, and artist/venue promotional placements.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 8, MARKET OPPORTUNITY
+══════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="accent-bar"></div>
+  <div class="slide-title anim anim-1">MARKET OPPORTUNITY</div>
+  <div class="divider anim anim-2"></div>
+
+  <div class="grid-3 anim anim-3" style="margin-bottom:20px;position:relative;z-index:1;">
+    <div class="card">
+      <div class="stat-val">$10.6B</div>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:var(--white);margin:8px 0 6px;">Live Music Market Size (2022)</div>
+      <div class="body-text" style="font-size:15px;">Global TAM, growing 8% annually</div>
+    </div>
+    <div class="card">
+      <div class="stat-val">$9.3B</div>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:var(--white);margin:8px 0 6px;">Annual Visitor Spend in Nashville</div>
+      <div class="body-text" style="font-size:15px;">15M+ visitors/year, 10% annual growth</div>
+    </div>
+    <div class="card">
+      <div class="stat-val">$5.8B</div>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:var(--white);margin:8px 0 6px;">TN Music Industry GDP</div>
+      <div class="body-text" style="font-size:15px;">TipSee's home-market advantage</div>
+    </div>
+  </div>
+
+  <div class="grid-2 anim anim-4" style="flex:1;position:relative;z-index:1;gap:20px;">
+    <div class="card green-top">
+      <div class="label" style="color:var(--green);margin-bottom:14px;">Nashville First Strategy</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="body-text" style="font-size:15px;">Broadway is the highest-volume live music strip in the U.S., home to Tootsie's, Kid Rock's, Jason Aldean's, Morgan Wallen's, Miranda Lambert's, and more.</div>
+        <div class="body-text" style="font-size:15px;">TipSee is already live across the biggest names on Broadway and actively expanding beyond Nashville.</div>
+        <div class="body-text" style="font-size:15px;">Already operating in Texas, Georgia, Florida, East Tennessee and Arizona. Five states and growing.</div>
+        <div class="body-text" style="font-size:15px;">Six-plus well-funded competitors entered since 2019. TipSee outlasted them all and holds the only patent.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label" style="margin-bottom:14px;">Expansion Roadmap</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="road-item"><span class="road-year">NOW</span><div class="body-text" style="font-size:15px;">5 states live: TN, TX, GA, FL, AZ. Broadway to Broadway.</div></div>
+        <div class="road-item"><span class="road-year">2026</span><div class="body-text" style="font-size:15px;">Dominate Nashville and deepen TX, GA, FL, AZ markets.</div></div>
+        <div class="road-item"><span class="road-year">2027</span><div class="body-text" style="font-size:15px;">Deepen Austin, Fort Worth, Tampa with dedicated Artist/Venue Relations Managers per market.</div></div>
+        <div class="road-item"><span class="road-year">2028+</span><div class="body-text" style="font-size:15px;">National venue chains, major tours and festival licensing.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 9, REVENUE PROJECTIONS
+══════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="accent-bar"></div>
+  <div class="slide-title anim anim-1">REVENUE PROJECTIONS</div>
+  <div class="divider anim anim-2"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;position:relative;z-index:1;align-items:start;">
+    <!-- Chart -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div id="barChart" style="display:flex;align-items:flex-end;gap:10px;height:220px;padding-top:28px;padding-bottom:4px;box-sizing:border-box;">
+        <div class="bar-wrap" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="bar-val" style="font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--white);opacity:0;">$0.12M</div>
+          <div class="bar blue" data-pct="1" style="width:75%;border-radius:4px 4px 0 0;height:0;transition:none;"></div>
+          <div class="bar-label" style="font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);">Yr 1</div>
+        </div>
+        <div class="bar-wrap" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="bar-val" style="font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--white);opacity:0;">$1.7M</div>
+          <div class="bar" data-pct="9.5" style="width:75%;border-radius:4px 4px 0 0;height:0;transition:none;background:linear-gradient(180deg,#a3d654,#8dc63f);"></div>
+          <div class="bar-label" style="font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);">Yr 2</div>
+        </div>
+        <div class="bar-wrap" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="bar-val" style="font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--white);opacity:0;">$5.3M</div>
+          <div class="bar" data-pct="29.6" style="width:75%;border-radius:4px 4px 0 0;height:0;transition:none;background:linear-gradient(180deg,#a3d654,#8dc63f);"></div>
+          <div class="bar-label" style="font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);">Yr 3</div>
+        </div>
+        <div class="bar-wrap" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="bar-val" style="font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--white);opacity:0;">$9.9M</div>
+          <div class="bar" data-pct="55.3" style="width:75%;border-radius:4px 4px 0 0;height:0;transition:none;background:linear-gradient(180deg,#a3d654,#8dc63f);"></div>
+          <div class="bar-label" style="font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);">Yr 4</div>
+        </div>
+        <div class="bar-wrap" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="bar-val" style="font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--white);opacity:0;">$17.9M</div>
+          <div class="bar" data-pct="100" style="width:75%;border-radius:4px 4px 0 0;height:0;transition:none;background:linear-gradient(180deg,#a3d654,#8dc63f);"></div>
+          <div class="bar-label" style="font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);">Yr 5</div>
+        </div>
+      </div>
+      <div style="height:1px;background:rgba(255,255,255,0.12);"></div>
+      <div class="body-text" style="font-size:11px;">Projections based on artist/venue subscription rollout, transaction volume growth, and secondary market expansion. Royalty and advertising revenue not included above.</div>
+    </div>
+    <!-- Phase cards -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card anim anim-4" style="border-color:rgba(29,216,221,0.4);">
+        <div class="phase-row"><div class="phase-title">Year 1, $124K</div><span class="tag tag-p2">Current</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <div class="body-text" style="font-size:13px;">Platform rebuild and relaunch</div>
+          <div class="body-text" style="font-size:13px;">Broadway Nashville domination</div>
+          <div class="body-text" style="font-size:13px;">Stripe Connect payment upgrade</div>
+          <div class="body-text" style="font-size:13px;">New artist and fan mobile app</div>
+        </div>
+      </div>
+      <div class="card anim anim-5" style="border-color:rgba(141,198,63,0.4);">
+        <div class="phase-row"><div class="phase-title">Years 2–3, $1.7M to $5.3M</div><span class="tag tag-live">Growth</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <div class="body-text" style="font-size:13px;">Full Nashville market rollout</div>
+          <div class="body-text" style="font-size:13px;">Venue MVP subscription launch</div>
+          <div class="body-text" style="font-size:13px;">Rhythm Router AI build-out</div>
+          <div class="body-text" style="font-size:13px;">Secondary market expansion begins</div>
+        </div>
+      </div>
+      <div class="card anim anim-6">
+        <div class="phase-row"><div class="phase-title">Years 4–5, $9.9M to $17.9M</div><span class="tag tag-p3">Scale</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <div class="body-text" style="font-size:13px;">National venue and tour licensing</div>
+          <div class="body-text" style="font-size:13px;">Royalty data partnerships (PROs)</div>
+          <div class="body-text" style="font-size:13px;">In-venue advertising revenue</div>
+          <div class="body-text" style="font-size:13px;">White-label enterprise deals</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 10, THE FOUNDER
+══════════════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="accent-bar"></div>
+  <div class="slide-title anim anim-1">THE FOUNDER</div>
+  <div class="divider anim anim-2"></div>
+
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:40px;flex:1;align-items:start;position:relative;z-index:1;">
+    <!-- Avatar -->
+    <div class="anim anim-3" style="display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:4px;">
+      <div style="width:200px;height:200px;border-radius:50%;border:3px solid var(--green);overflow:hidden;box-shadow:0 0 18px rgba(141,198,63,0.35);flex-shrink:0;"><img src="data:image/jpeg;base64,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" style="width:100%;height:100%;object-fit:cover;object-position:center top;" alt="Dallas Jackson"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:15px;color:var(--white);">Dallas Jackson</div>
+        <div class="label" style="margin-top:4px;">Founder &amp; CEO</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;width:160px;">
+        <div class="cred">Florida State Capitol</div>
+        <div class="cred">Fidelity / Merrill Lynch</div>
+        <div class="cred">Hondo Rodeofest<br>Founder &amp; COO</div>
+        <div class="cred">Relic Tickets Co-Founder</div>
+        <div class="cred">Licensed Pilot ✈</div>
+      </div>
+    </div>
+    <!-- Bio + quote -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="body-text anim anim-4" style="font-size:14.5px;line-height:1.75;">
+        Dallas Jackson is a seasoned entrepreneur at the intersection of finance, live music, and technology. After working at Florida State Capitol, then Fidelity Investments and Merrill Lynch, where he launched a wealth management division in Nashville, he co-founded the blockchain ticketing startup Relic Tickets and served as Founder &amp; COO of The Hondo Rodeofest, the largest rodeo music festival in the world.
+      </div>
+      <div class="card anim anim-5" style="border-color:rgba(141,198,63,0.4);">
+        <div style="font-family:'DM Sans',sans-serif;font-style:italic;font-size:16px;color:var(--white);line-height:1.7;font-weight:300;">
+          "We are building the Barstool Sports of live music, blending patented technology, events, media, and merchandise to create a powerful community-driven brand around artists and fans. TipSee is the infrastructure layer the live music economy has never had."
+        </div>
+        <div class="quote-attr" style="margin-top:14px;">— Dallas Jackson, Founder &amp; CEO</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 11, USE OF FUNDS
+══════════════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="accent-bar"></div>
+  <div class="slide-title anim anim-1">TIME TO TURN UP THE VOLUME</div>
+  <div class="divider anim anim-2"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;position:relative;z-index:1;">
+    <!-- LEFT -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="anim anim-3" style="background:var(--green);border-radius:10px;padding:24px 28px;text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:72px;color:var(--navy);letter-spacing:0.03em;line-height:1;">$1M</div>
+        <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:16px;color:var(--navy);">Current Ask</div>
+      </div>
+      <div class="body-text anim anim-3" style="text-align:center;font-size:13px;">Up to $2M &nbsp;·&nbsp; SAFE Note &nbsp;·&nbsp; $8M Valuation Cap &nbsp;·&nbsp; 15% Discount &nbsp;·&nbsp; Pro Rata Rights &nbsp;·&nbsp; MFN</div>
+
+      <!-- Animated donut chart -->
+      <div class="anim anim-4" style="display:flex;align-items:center;gap:20px;">
+        <svg id="donutChart" width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0;">
+          <!-- Background ring -->
+          <circle cx="75" cy="75" r="55" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="22"/>
+          <!-- 40% Platform Build-out — green -->
+          <circle id="donut1" cx="75" cy="75" r="55" fill="none" stroke="#8dc63f" stroke-width="22"
+            stroke-dasharray="0 345.4" stroke-linecap="butt"
+            transform="rotate(-90 75 75)" style="transition:stroke-dasharray 1s cubic-bezier(.4,0,.2,1)"/>
+          <!-- 30% Artist Dev — cyan -->
+          <circle id="donut2" cx="75" cy="75" r="55" fill="none" stroke="#1dd8dd" stroke-width="22"
+            stroke-dasharray="0 345.4" stroke-linecap="butt"
+            transform="rotate(-90 75 75)" style="transition:stroke-dasharray 1s cubic-bezier(.4,0,.2,1) 0.3s"/>
+          <!-- 20% Sales — muted blue -->
+          <circle id="donut3" cx="75" cy="75" r="55" fill="none" stroke="#2d5a8e" stroke-width="22"
+            stroke-dasharray="0 345.4" stroke-linecap="butt"
+            transform="rotate(-90 75 75)" style="transition:stroke-dasharray 1s cubic-bezier(.4,0,.2,1) 0.6s"/>
+          <circle id="donut4" cx="75" cy="75" r="55" fill="none" stroke="#c47d2a" stroke-width="22"
+            stroke-dasharray="0 345.4" stroke-linecap="butt"
+            transform="rotate(-90 75 75)" style="transition:stroke-dasharray 1s cubic-bezier(.4,0,.2,1) 0.8s"/>
+          <!-- Center label -->
+          <text x="75" y="70" font-family="Bebas Neue" font-size="22" fill="#f0f4f8" text-anchor="middle">USE OF</text>
+          <text x="75" y="90" font-family="Bebas Neue" font-size="22" fill="#f0f4f8" text-anchor="middle">FUNDS</text>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:10px;flex:1;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:12px;height:12px;border-radius:2px;background:#8dc63f;flex-shrink:0;"></div>
+            <div><div class="strong" style="font-family:'DM Sans';font-size:14px;">40% Platform Build-out</div><div class="body-text" style="font-size:11px;">Scaling, infrastructure &amp; venue tie-in</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:12px;height:12px;border-radius:2px;background:#1dd8dd;flex-shrink:0;"></div>
+            <div><div class="strong" style="font-family:'DM Sans';font-size:14px;">30% Artist Dev &amp; Market Scaling</div><div class="body-text" style="font-size:11px;">Artist development &amp; market expansion</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:12px;height:12px;border-radius:2px;background:#2d5a8e;flex-shrink:0;"></div>
+            <div><div class="strong" style="font-family:'DM Sans';font-size:14px;">20% Sales &amp; Biz Dev</div><div class="body-text" style="font-size:11px;">Business development &amp; partnerships</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:12px;height:12px;border-radius:2px;background:#c47d2a;flex-shrink:0;"></div>
+            <div><div class="strong" style="font-family:'DM Sans';font-size:14px;">10% Operations &amp; Team</div><div class="body-text" style="font-size:11px;">Core operations &amp; team buildout</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- RIGHT -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="label anim anim-3">18-Month Milestones With This Raise</div>
+      <div style="display:flex;flex-direction:column;gap:12px;" class="anim anim-4">
+        <div class="milestone">
+          <div class="ms-num">1</div>
+          <div class="card" style="flex:1;padding:12px 16px;"><div class="body-text" style="font-size:13px;">Launch artist + fan mobile apps and venue MVP dashboard</div></div>
+        </div>
+        <div class="milestone">
+          <div class="ms-num">2</div>
+          <div class="card" style="flex:1;padding:12px 16px;"><div class="body-text" style="font-size:13px;">Expand to 50+ venues in Nashville and lock in 500+ active artists</div></div>
+        </div>
+        <div class="milestone">
+          <div class="ms-num">3</div>
+          <div class="card" style="flex:1;padding:12px 16px;"><div class="body-text" style="font-size:13px;">Deploy Rhythm Router automated booking engine in beta</div></div>
+        </div>
+        <div class="milestone">
+          <div class="ms-num">4</div>
+          <div class="card" style="flex:1;padding:12px 16px;"><div class="body-text" style="font-size:13px;">Enter Austin, Fort Worth &amp; Tampa with a dedicated Artist/Venue Relations Manager per market</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 12, COMPARABLE EXITS
+══════════════════════════════════════════ -->
+<div class="slide" id="s12">
+  <div class="accent-bar"></div>
+  <div class="glow" style="width:500px;height:500px;background:rgba(141,198,63,0.05);right:-80px;top:-80px;pointer-events:none;"></div>
+
+  <div class="slide-title anim anim-1">WHERE DOES TIPSEE FIT?</div>
+  <div class="slide-sub anim anim-2">Comparable exits validate the model. TipSee is earlier — and the only one with a patent.</div>
+  <div class="divider anim anim-2"></div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;position:relative;z-index:1;" class="anim anim-3">
+
+    <!-- Morning Brew -->
+    <div class="card green-top" style="text-align:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--green);letter-spacing:0.03em;">$75M</div>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;color:var(--white);margin:4px 0;">Morning Brew</div>
+      <div class="body-text" style="font-size:11px;">Acquired by Business Insider. Daily newsletter built around one vertical: business news. No tech product. Pure media + audience.</div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:9px;color:var(--green);">TIPSEE PARALLEL: TipSee Buzz — live music vertical with first-party data</div>
+    </div>
+
+    <!-- Barstool Sports -->
+    <div class="card" style="text-align:center;border-color:rgba(255,80,80,0.3);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:#ff6060;letter-spacing:0.03em;">$550M</div>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;color:var(--white);margin:4px 0;">Barstool Sports</div>
+      <div class="body-text" style="font-size:11px;">Acquired by Penn Entertainment. Multi-show media network built around a passionate subculture — sports fans. Content, merch, brand, community.</div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:9px;color:#ff6060;">TIPSEE PARALLEL: Multi-show network for the live music subculture</div>
+    </div>
+
+    <!-- Toast -->
+    <div class="card" style="text-align:center;border-color:rgba(255,180,0,0.3);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:#ffbb33;letter-spacing:0.03em;">$5B</div>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;color:var(--white);margin:4px 0;">Toast</div>
+      <div class="body-text" style="font-size:11px;">IPO. Restaurant-specific payments and operating system. Replaced generic POS with a vertical-specific platform. Same playbook — different venue.</div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:9px;color:#ffbb33;">TIPSEE PARALLEL: Live music OS — purpose-built for the venue economy</div>
+    </div>
+
+    <!-- Ticketmaster / TMOL -->
+    <div class="card" style="text-align:center;border-color:rgba(29,216,221,0.3);">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--cyan);letter-spacing:0.03em;">$4B+</div>
+      <div style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;color:var(--white);margin:4px 0;">Live Nation / PROs</div>
+      <div class="body-text" style="font-size:11px;">ASCAP, BMI, and SESAC collectively manage billions in royalty flows running on honor-system setlist data. TipSee's patent is the verified alternative.</div>
+      <div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:9px;color:var(--cyan);">TIPSEE PARALLEL: Patented setlist verification = PRO data partner</div>
+    </div>
+
+  </div>
+
+  <!-- Bottom positioning statement -->
+  <div class="anim anim-4" style="position:relative;z-index:1;">
+    <div class="card" style="border-color:rgba(141,198,63,0.5);background:rgba(141,198,63,0.06);">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:center;">
+        <div style="text-align:center;">
+          <div class="label" style="margin-bottom:6px;">Where TipSee sits today</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:14px;color:var(--white);">Early-stage. Revenue live. Patent granted. Broadway presence locked. Raising $1M to $2M.</div>
+        </div>
+        <div style="text-align:center;border-left:1px solid rgba(255,255,255,0.08);border-right:1px solid rgba(255,255,255,0.08);padding:0 20px;">
+          <div class="label" style="margin-bottom:6px;">What no competitor has</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:14px;color:var(--green);">A patent on verified, conditional live music payments — across all 22 claim categories.</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="label" style="margin-bottom:6px;">The upside case</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:14px;color:var(--white);">Media + payments + data platform for a $10.6B market. Multiple paths to a 9-figure outcome.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 13, CLOSING
+══════════════════════════════════════════ -->
+<div class="slide" id="s13">
+  <div class="glow" style="width:400px;height:400px;background:rgba(29,216,221,0.05);left:10%;bottom:-40px;"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;height:100%;align-items:center;position:relative;z-index:1;">
+    <!-- Left: logo + tagline -->
+    <div class="anim anim-2" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;">
+      <div style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;">
+        <!-- TIPSEE row -->
+        <div style="line-height:0.9;">
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:68px;color:#f0f4f8;letter-spacing:0.03em;text-shadow:0 0 12px rgba(255,255,255,0.2);">TIP</span><span class="see-flicker" style="font-family:'Bebas Neue',sans-serif;font-size:68px;letter-spacing:0.03em;color:#8dc63f;">SEE</span>
+        </div>
+        <!-- MUSIC row -->
+        <div style="line-height:1;margin-top:-4px;padding-left:3px;">
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:68px;color:#f0f4f8;letter-spacing:0.03em;text-shadow:0 0 10px rgba(255,255,255,0.15);">MUSIC</span>
+        </div>
+      </div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--green);letter-spacing:0.12em;text-align:center;">LONG LIVE LIVE MUSIC</div>
+      <div class="body-text" style="font-size:11px;text-align:center;max-width:280px;">CONFIDENTIAL, Not to be redistributed. All information contained herein is from sources deemed reliable; no representation or warranty is made as to accuracy.</div>
+    </div>
+    <!-- Right: contact -->
+    <div style="display:flex;flex-direction:column;gap:22px;">
+      <div class="label anim anim-1" style="font-size:11px;">Get in Touch</div>
+      <div class="anim anim-2">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--white);letter-spacing:0.04em;line-height:1;">Dallas Jackson</div>
+        <div style="font-family:'DM Sans',sans-serif;font-size:15px;color:var(--muted);margin-top:4px;">Founder &amp; CEO, TipSee Music</div>
+      </div>
+      <div style="height:1px;background:linear-gradient(90deg,var(--cyan),transparent);opacity:0.4;"></div>
+      <div style="display:flex;flex-direction:column;gap:14px;" class="anim anim-3">
+        <div class="contact-line"><span class="icon">📞</span> 904-759-6240</div>
+        <div class="contact-line"><span class="icon">✉️</span> djackson@tipseemusic.com</div>
+        <div class="contact-line"><span class="icon">🌐</span> www.tipseemusic.com</div>
+        <div class="contact-line"><span class="icon">📍</span> Nashville, TN</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION -->
+<div id="nav">
+  <button id="btn-prev" title="Previous">&#8592;</button>
+  <div class="dot-row" id="dotRow"></div>
+  <span id="slide-counter">1 / 12</span>
+  <button id="btn-next" title="Next">&#8594;</button>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function() {
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var dotRow = document.getElementById('dotRow');
+  var counter = document.getElementById('slide-counter');
+  var cur = 0;
+
+  slides.forEach(function(_, i) {
+    var d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.addEventListener('click', function() { goTo(i); });
+    dotRow.appendChild(d);
+  });
+
+  function goTo(n) {
+    var prev = cur;
+    slides[prev].classList.remove('active');
+    slides[prev].classList.add('exit');
+    setTimeout(function() { slides[prev].classList.remove('exit'); }, 400);
+    cur = ((n % slides.length) + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    document.querySelectorAll('.dot').forEach(function(d, i) {
+      d.classList.toggle('on', i === cur);
+    });
+    counter.textContent = (cur + 1) + ' / ' + slides.length;
+    if (cur === 0)  setTimeout(animateCover,    100);
+    if (cur === 3)  setTimeout(animateTraction, 300);
+    if (cur === 8)  setTimeout(animateBars,      80);
+    if (cur === 10) setTimeout(animateDonut,    400);
+    if (window.innerWidth <= 768) window.scrollTo(0, 0);
+  }
+
+  function animateCover() {
+    var titleEl = document.getElementById('cover-title');
+    if (!titleEl) return;
+    titleEl.innerHTML = '';
+    ['LONG','LIVE','LIVE','MUSIC'].forEach(function(word, i) {
+      var span = document.createElement('div');
+      span.textContent = word;
+      span.style.cssText = 'opacity:0;transform:translateY(30px) scale(0.85);transition:opacity 0.25s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1);display:block;line-height:0.92;';
+      titleEl.appendChild(span);
+      setTimeout(function() {
+        span.style.opacity = '1';
+        span.style.transform = 'translateY(0) scale(1)';
+      }, 80 + i * 120);
+    });
+    setTimeout(function() {
+      countUp('cs1', 0, 138,  1200, function(v) { return '$' + v + 'K'; });
+      countUp('cs2', 0, 9500, 1400, function(v) { return v.toLocaleString(); });
+      countUp('cs3', 0, 700,  1000, function(v) { return '+' + v + '%'; });
+      countUp('cs4', 0, 22,    800, function(v) { return String(v); });
+    }, 600);
+  }
+
+  function animateTraction() {
+    countUp('t1', 0, 138,  1200, function(v) { return '$' + v + 'K'; });
+    countUp('t2', 0, 9500, 1400, function(v) { return v.toLocaleString(); });
+    countUp('t3', 0, 700,  1000, function(v) { return '+' + v + '%'; });
+    countUp('t4', 0, 500,   900, function(v) { return '+' + v + '%'; });
+    countUp('t5', 0, 47,    800, function(v) { return '$' + v; });
+    countUp('t6', 0, 11,    700, function(v) { return '0.' + (v < 10 ? '0' : '') + v + '%'; });
+  }
+
+  function animateDonut() {
+    var circ = 2 * Math.PI * 55;
+    [{id:'donut1',pct:0.40,offset:0},{id:'donut2',pct:0.30,offset:0.40},{id:'donut3',pct:0.20,offset:0.70},{id:'donut4',pct:0.10,offset:0.90}].forEach(function(seg) {
+      var el = document.getElementById(seg.id);
+      if (!el) return;
+      var len = circ * seg.pct, gap = circ - len;
+      el.setAttribute('transform', 'rotate(' + (-90 + seg.offset * 360) + ' 75 75)');
+      el.setAttribute('stroke-dasharray', '0 ' + circ);
+      setTimeout(function() {
+        el.style.transition = 'stroke-dasharray 1s cubic-bezier(0.4,0,0.2,1)';
+        el.setAttribute('stroke-dasharray', len + ' ' + gap);
+      }, 50);
+    });
+  }
+
+  function countUp(id, from, to, duration, fmt) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * ease));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function animateBars() {
+    var chartEl = document.getElementById('barChart');
+    if (!chartEl) return;
+    var maxH = chartEl.clientHeight - 24;
+    var bars = chartEl.querySelectorAll('.bar[data-pct]');
+    var vals = chartEl.querySelectorAll('.bar-val');
+    bars.forEach(function(bar, i) {
+      bar.style.transition = 'none';
+      bar.style.height = '0px';
+      vals[i].style.opacity = '0';
+      var targetH = Math.max(4, (parseFloat(bar.getAttribute('data-pct')) / 100) * maxH);
+      setTimeout(function() {
+        bar.style.transition = 'height 0.7s cubic-bezier(0.4,0,0.2,1)';
+        bar.style.height = targetH + 'px';
+      }, 80 + i * 160);
+      setTimeout(function() {
+        vals[i].style.transition = 'opacity 0.4s ease';
+        vals[i].style.opacity = '1';
+      }, 580 + i * 160);
+    });
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', function() { goTo(cur - 1); });
+  document.getElementById('btn-next').addEventListener('click', function() { goTo(cur + 1); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goTo(cur + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')  { e.preventDefault(); goTo(cur - 1); }
+  });
+
+  var tx = 0;
+  document.addEventListener('touchstart', function(e) { tx = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) goTo(dx < 0 ? cur + 1 : cur - 1);
+  });
+
+  setTimeout(animateCover, 400);
+})();
+</script>
+</body>
+</html>
